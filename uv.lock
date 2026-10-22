@@ -2,7 +2,8 @@ version = 1
 revision = 5
 requires-python = "==3.12.*"
 resolution-markers = [
-    "(platform_machine == 'AMD64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux')",
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+    "platform_machine == 'AMD64' and sys_platform == 'linux'",
     "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'arm64' and sys_platform == 'linux')",
     "platform_machine != 'AMD64' and platform_machine != 'aarch64' and platform_machine != 'arm64' and platform_machine != 'x86_64' and sys_platform == 'linux'",
     "platform_machine == 'arm64' and sys_platform == 'darwin'",
@@ -591,8 +592,7 @@ core-scripts = [
     { name = "torchcodec", marker = "(platform_machine == 'arm64' and sys_platform == 'darwin') or (platform_machine == 'AMD64' and sys_platform == 'linux') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'arm64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or sys_platform == 'win32'" },
 ]
 intelrealsense = [
-    { name = "pyrealsense2", marker = "sys_platform != 'darwin'" },
-    { name = "pyrealsense2-macosx", marker = "sys_platform == 'darwin'" },
+    { name = "pyrealsense2" },
 ]
 
 [[package]]
@@ -601,23 +601,18 @@ version = "0.1.0"
 source = { editable = "packages/lerobot_robot_trossen" }
 dependencies = [
     { name = "lerobot", extra = ["core-scripts"] },
+    { name = "lerobot", extra = ["intelrealsense"], marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "trossen-arm" },
     { name = "trossen-slate", marker = "sys_platform == 'linux'" },
-]
-
-[package.optional-dependencies]
-realsense = [
-    { name = "lerobot", extra = ["intelrealsense"] },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "lerobot", extras = ["core-scripts"], specifier = ">=0.6.0" },
-    { name = "lerobot", extras = ["intelrealsense"], marker = "extra == 'realsense'", specifier = ">=0.6.0" },
+    { name = "lerobot", extras = ["intelrealsense"], marker = "platform_machine == 'x86_64' and sys_platform == 'linux'", specifier = ">=0.6.0" },
     { name = "trossen-arm", specifier = ">=1.10.0" },
     { name = "trossen-slate", marker = "sys_platform == 'linux'", specifier = ">=0.0.3" },
 ]
-provides-extras = ["realsense"]
 
 [[package]]
 name = "lerobot-teleoperator-trossen"
@@ -644,19 +639,12 @@ dependencies = [
     { name = "trossen-slate", marker = "sys_platform == 'linux'" },
 ]
 
-[package.optional-dependencies]
-realsense = [
-    { name = "lerobot-robot-trossen", extra = ["realsense"] },
-]
-
 [package.metadata]
 requires-dist = [
     { name = "lerobot-robot-trossen", editable = "packages/lerobot_robot_trossen" },
-    { name = "lerobot-robot-trossen", extras = ["realsense"], marker = "extra == 'realsense'", editable = "packages/lerobot_robot_trossen" },
     { name = "lerobot-teleoperator-trossen", editable = "packages/lerobot_teleoperator_trossen" },
     { name = "trossen-slate", marker = "sys_platform == 'linux'", specifier = ">=0.0.3" },
 ]
-provides-extras = ["realsense"]
 
 [[package]]
 name = "markdown-it-py"
