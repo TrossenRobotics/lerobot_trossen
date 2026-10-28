@@ -4,7 +4,8 @@ requires-python = "==3.12.*"
 resolution-markers = [
     "platform_machine == 'x86_64' and sys_platform == 'linux'",
     "platform_machine == 'AMD64' and sys_platform == 'linux'",
-    "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'arm64' and sys_platform == 'linux')",
+    "platform_machine == 'arm64' and sys_platform == 'linux'",
+    "platform_machine == 'aarch64' and sys_platform == 'linux'",
     "platform_machine != 'AMD64' and platform_machine != 'aarch64' and platform_machine != 'arm64' and platform_machine != 'x86_64' and sys_platform == 'linux'",
     "platform_machine == 'arm64' and sys_platform == 'darwin'",
     "sys_platform == 'win32'",
@@ -592,7 +593,8 @@ core-scripts = [
     { name = "torchcodec", marker = "(platform_machine == 'arm64' and sys_platform == 'darwin') or (platform_machine == 'AMD64' and sys_platform == 'linux') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'arm64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or sys_platform == 'win32'" },
 ]
 intelrealsense = [
-    { name = "pyrealsense2" },
+    { name = "pyrealsense2", marker = "sys_platform != 'darwin'" },
+    { name = "pyrealsense2-macosx", marker = "sys_platform == 'darwin'" },
 ]
 
 [[package]]
@@ -601,7 +603,7 @@ version = "0.1.0"
 source = { editable = "packages/lerobot_robot_trossen" }
 dependencies = [
     { name = "lerobot", extra = ["core-scripts"] },
-    { name = "lerobot", extra = ["intelrealsense"], marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
+    { name = "lerobot", extra = ["intelrealsense"], marker = "platform_machine != 'aarch64' or sys_platform != 'linux'" },
     { name = "trossen-arm" },
     { name = "trossen-slate", marker = "sys_platform == 'linux'" },
 ]
@@ -609,7 +611,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "lerobot", extras = ["core-scripts"], specifier = ">=0.6.0" },
-    { name = "lerobot", extras = ["intelrealsense"], marker = "platform_machine == 'x86_64' and sys_platform == 'linux'", specifier = ">=0.6.0" },
+    { name = "lerobot", extras = ["intelrealsense"], marker = "platform_machine != 'aarch64' or sys_platform != 'linux'", specifier = ">=0.6.0" },
     { name = "trossen-arm", specifier = ">=1.10.0" },
     { name = "trossen-slate", marker = "sys_platform == 'linux'", specifier = ">=0.0.3" },
 ]
