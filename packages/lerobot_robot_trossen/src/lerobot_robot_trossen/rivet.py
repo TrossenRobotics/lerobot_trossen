@@ -20,6 +20,8 @@ logger = logging.getLogger(__name__)
 
 # Lift is considered at its goal within this distance (m)
 LIFT_POSITION_TOLERANCE = 0.005
+# Max time to wait for the lift to reach the staged position
+LIFT_STAGING_TIMEOUT_S = 30.0
 # Odometry is considered zeroed within this tolerance (m, rad)
 ODOMETRY_RESET_TOLERANCE = 0.001
 # Max time to wait for the odometry to report the reset
@@ -89,24 +91,38 @@ class RivetRobot(Robot):
         for cam in self.cameras.values():
             cam.connect()
 
-        # Configure the base last so the heartbeat is not starved by slower connections
-        self.base.configure(use_lidar=True)
-        self.base.heartbeat()
+        self.base.configure(use_lidar=True, clear_faults=True)
 
         self.configure()
 
     def configure(self, reset_odometry: bool = True) -> None:
         # Move the lift to the staged position and wait for it to arrive. If reset_odometry=True,
         # resets the odometry to zero.
-        if not self.base.set_lift_position(
+
+        # The base ignores motion commands until the lift is homed.
+        if not self.base.is_lift_homed():
+            raise RuntimeError(
+                f"{self} lift is not homed, so the base will ignore motion commands. Home it "
+                "with TrossenBase.home_lift()"
+            )
+
+        self.base.set_lift_position(
             self.config.lift_staged_position, self.config.lift_velocity
-        ):
-            raise RuntimeError(f"{self} failed to command lift to staged position")
-        while (
-            abs(self.base.get_lift_state().position - self.config.lift_staged_position)
-            > LIFT_POSITION_TOLERANCE
-        ):
-            self.base.heartbeat()
+        )
+        deadline = time.perf_counter() + LIFT_STAGING_TIMEOUT_S
+        while True:
+            position = self.base.get_lift_state().position
+            if (
+                abs(position - self.config.lift_staged_position)
+                <= LIFT_POSITION_TOLERANCE
+            ):
+                break
+            if time.perf_counter() > deadline:
+                raise RuntimeError(
+                    f"{self} lift did not reach staged position "
+                    f"{self.config.lift_staged_position:.3f}m within {LIFT_STAGING_TIMEOUT_S}s "
+                    f"(at {position:.3f}m)"
+                )
             time.sleep(0.01)
 
         # Reset odometry to zero
@@ -125,13 +141,11 @@ class RivetRobot(Robot):
     def reset_odometry(self, blocking: bool = False) -> None:
         # Zero the base position and heading. If blocking=True, wait for the odometry to report
         # zeroed.
-        if not self.base.reset_odometry():
-            raise RuntimeError(f"{self} failed to reset odometry")
+        self.base.reset_odometry()
 
         if blocking:
             deadline = time.perf_counter() + ODOMETRY_RESET_TIMEOUT_S
             while True:
-                self.base.heartbeat()
                 position = self.base.get_odometry().position
                 if all(abs(p) <= ODOMETRY_RESET_TOLERANCE for p in position):
                     return
@@ -143,8 +157,6 @@ class RivetRobot(Robot):
                 time.sleep(0.01)
 
     def get_observation(self) -> dict[str, Any]:
-        self.base.heartbeat()
-
         obs_dict = {}
 
         # Get base observations
@@ -182,7 +194,6 @@ class RivetRobot(Robot):
         return obs_dict
 
     def send_action(self, action: dict[str, Any]) -> dict[str, Any]:
-        self.base.heartbeat()
         action_base_x_vel = action.get("x.vel", 0.0)
         action_base_y_vel = action.get("y.vel", 0.0)
         action_base_theta_vel = action.get("theta.vel", 0.0)
@@ -260,8 +271,7 @@ class RivetWidowXRobot(RivetRobot):
             cam.connect()
 
         # Configure the base last so the heartbeat is not starved by slower connections
-        self.base.configure(use_lidar=True)
-        self.base.heartbeat()
+        self.base.configure(use_lidar=True, clear_faults=True)
 
         super().configure()
 
