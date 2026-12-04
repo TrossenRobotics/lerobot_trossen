@@ -61,7 +61,7 @@ class WidowXCoreLeaderTeleop(WidowXLeaderTeleop):
     def _configure_driver(self) -> None:
         self.driver.configure(
             model=trossen_arm.Model.core,
-            end_effector=trossen_arm.StandardEndEffector.core_follower_compliant_zed_x_nano,
+            end_effector=trossen_arm.StandardEndEffector.core_leader,
             serv_ip=self.config.ip_address,
             clear_error=True,
         )

@@ -7,8 +7,8 @@ from lerobot_teleoperator_trossen.config_rivet_leader import (
 )
 from lerobot_teleoperator_trossen.bi_glide_leader import BiGlideLeaderRobot
 
-MIN_JOYSTICK = -1.0  # Joystick min value, as the driver reports it
-MAX_JOYSTICK = 1.0  # Joystick max value, as the driver reports it
+MIN_JOYSTICK = 0  # Joystick min value
+MAX_JOYSTICK = 4095  # Joystick max value
 
 logger = logging.getLogger(__name__)
 
@@ -57,10 +57,10 @@ class RivetGlideLeaderTeleop(BiGlideLeaderRobot):
     def get_action(self) -> dict[str, float]:
         action = super().get_action()
 
-        left_input = self.left_arm.driver.get_glide_handle_io_report()
-        right_input = self.right_arm.driver.get_glide_handle_io_report()
-        right_up_btn = right_input.button_top_pressed
-        right_down_btn = right_input.button_bottom_pressed
+        left_input = self.left_arm.driver.get_input_report()
+        right_input = self.right_arm.driver.get_input_report()
+        right_up_btn = bool(right_input.buttons & (1 << 0))
+        right_down_btn = bool(right_input.buttons & (1 << 2))
 
         action_base_x_vel = -scale(
             left_input.joystick_y,

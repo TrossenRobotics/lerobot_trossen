@@ -33,7 +33,7 @@ class GlideLeftLeaderTeleop(GlideLeaderTeleop):
     def _configure_driver(self) -> None:
         self.driver.configure(
             model=trossen_arm.Model.glide_left,
-            end_effector=trossen_arm.StandardEndEffector.glide_left_trigger,
+            end_effector=trossen_arm.StandardEndEffector.wxai_v0_leader,
             serv_ip=self.config.ip_address,
             clear_error=True,
         )
@@ -50,7 +50,7 @@ class GlideRightLeaderTeleop(GlideLeaderTeleop):
     def _configure_driver(self) -> None:
         self.driver.configure(
             model=trossen_arm.Model.glide_right,
-            end_effector=trossen_arm.StandardEndEffector.glide_right_trigger,
+            end_effector=trossen_arm.StandardEndEffector.wxai_v0_leader,
             serv_ip=self.config.ip_address,
             clear_error=True,
         )

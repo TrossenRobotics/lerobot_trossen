@@ -22,12 +22,13 @@ from lerobot_robot_trossen.rivet import RivetRobot
 
 logger = logging.getLogger(__name__)
 
-# (arm, report field) -> recording control
+# Glide buttons bits: top=0, left=1, bottom=2, right=3, joystick=4
+# (arm, bit) -> recording control
 _BUTTON_CONTROLS = {
-    ("left", "button_right_pressed"): "right",
-    ("left", "button_left_pressed"): "left",
+    ("left", 3): "right",
+    ("left", 1): "left",
 }
-_STOP_BUTTON = ("left", "button_top_pressed")
+_STOP_BUTTON = ("left", 0)
 _STOP_HOLD_S = 1.0
 
 _record_loop = lerobot_record.record_loop
@@ -54,13 +55,13 @@ def _hook_glide_buttons(teleop, events):
     """Apply Glide button presses to events after each get_action. False if no Glides."""
     try:
         drivers = {"left": teleop.left_arm.driver, "right": teleop.right_arm.driver}
-        reports = {arm: d.get_glide_handle_io_report() for arm, d in drivers.items()}
+        reports = {arm: d.get_input_report() for arm, d in drivers.items()}
     except (AttributeError, trossen_arm.LogicError):  # not bimanual / not a Glide
         return False
 
     def is_pressed(button):
-        arm, field = button
-        return bool(getattr(reports[arm], field))
+        arm, bit = button
+        return bool(reports[arm].buttons & (1 << bit))
 
     # seed from current state so a held button isn't a press
     was_pressed = {b: is_pressed(b) for b in _BUTTON_CONTROLS}
@@ -72,12 +73,12 @@ def _hook_glide_buttons(teleop, events):
         nonlocal stop_since, stop_sent
         action = get_action()
         for arm, d in drivers.items():
-            reports[arm] = d.get_glide_handle_io_report()
+            reports[arm] = d.get_input_report()
 
         for button, control in _BUTTON_CONTROLS.items():
             pressed = is_pressed(button)
             if pressed and not was_pressed[button]:
-                logger.info(f"Glide {button[0]} {button[1]}")
+                logger.info(f"Glide {button[0]} button bit {button[1]}")
                 apply_recording_control(control, events)
             was_pressed[button] = pressed
 
