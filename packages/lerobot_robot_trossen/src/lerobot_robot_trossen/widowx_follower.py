@@ -280,7 +280,7 @@ class WidowXCoreFollower(WidowXFollower):
     def _configure_driver(self) -> None:
         self.driver.configure(
             model=trossen_arm.Model.core,
-            end_effector=trossen_arm.StandardEndEffector.core_base,
+            end_effector=trossen_arm.StandardEndEffector.core_follower_compliant_zed_x_nano,
             serv_ip=self.config.ip_address,
             clear_error=True,
         )
@@ -297,7 +297,7 @@ class WidowXProFollower(WidowXFollower):
     def _configure_driver(self) -> None:
         self.driver.configure(
             model=trossen_arm.Model.pro,
-            end_effector=trossen_arm.StandardEndEffector.pro_base,
+            end_effector=trossen_arm.StandardEndEffector.pro_follower_compliant_zed_x_nano,
             serv_ip=self.config.ip_address,
             clear_error=True,
         )
@@ -314,7 +314,7 @@ class WidowXHeavyFollower(WidowXFollower):
     def _configure_driver(self) -> None:
         self.driver.configure(
             model=trossen_arm.Model.heavy,
-            end_effector=trossen_arm.StandardEndEffector.core_base,
+            end_effector=trossen_arm.StandardEndEffector.heavy_base,
             serv_ip=self.config.ip_address,
             clear_error=True,
         )
