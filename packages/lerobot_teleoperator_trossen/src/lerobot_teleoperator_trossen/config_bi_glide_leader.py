@@ -15,3 +15,8 @@ class BiGlideLeaderRobotConfig(BiTrossenLeaderRobotConfig):
     # The effort (N) that each Glide trigger maintains against the finger.
     left_arm_glide_trigger_effort: float = 6.5
     right_arm_glide_trigger_effort: float = 6.5
+
+    # The Glide triggers report radians, so they are scaled linearly from
+    # 0..glide_trigger_max_position onto the followers' gripper range 0..gripper_max_position (m).
+    glide_trigger_max_position: float = 0.524
+    gripper_max_position: float = 0.044

@@ -18,6 +18,21 @@ class GlideLeaderTeleop(TrossenLeaderTeleop):
             self.config.glide_trigger_effort, goal_time=0.0, blocking=True
         )
 
+    def get_action(self) -> dict[str, float]:
+        action = super().get_action()
+
+        # The trigger reports radians, so map it linearly onto the follower's gripper range
+        gripper_key = f"{self.config.joint_names[-1]}.pos"
+        gripper_position = (
+            action[gripper_key]
+            / self.config.glide_trigger_max_position
+            * self.config.gripper_max_position
+        )
+        action[gripper_key] = min(
+            max(gripper_position, 0.0), self.config.gripper_max_position
+        )
+        return action
+
 
 # TODO(@schromya): Add add proper end-effectors for each model when released
 

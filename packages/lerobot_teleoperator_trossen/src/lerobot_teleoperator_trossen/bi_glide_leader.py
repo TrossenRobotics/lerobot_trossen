@@ -24,6 +24,8 @@ class BiGlideLeaderRobot(BiTrossenLeaderRobot):
             ip_address=config.left_arm_ip_address,
             joint_names=config.left_arm_joint_names,
             glide_trigger_effort=config.left_arm_glide_trigger_effort,
+            glide_trigger_max_position=config.glide_trigger_max_position,
+            gripper_max_position=config.gripper_max_position,
         )
 
         right_arm_config = self.right_arm_class.config_class(
@@ -31,6 +33,8 @@ class BiGlideLeaderRobot(BiTrossenLeaderRobot):
             ip_address=config.right_arm_ip_address,
             joint_names=config.right_arm_joint_names,
             glide_trigger_effort=config.right_arm_glide_trigger_effort,
+            glide_trigger_max_position=config.glide_trigger_max_position,
+            gripper_max_position=config.gripper_max_position,
         )
 
         self.left_arm = self.left_arm_class(left_arm_config)
