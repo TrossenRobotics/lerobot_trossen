@@ -10,10 +10,10 @@ class GlideLeaderTeleopConfig(TrossenLeaderTeleopConfig):
     # IP address and joint names are in TrossenLeaderTeleopConfig
 
     # The effort (N) that the Glide trigger maintains against the finger.
-    glide_trigger_effort: float = 6.5
+    glide_trigger_effort: float = 0.0
 
     # The Glide trigger reports radians, so it is scaled linearly from 0..glide_trigger_max_position
-    # onto the follower's gripper range 0..gripper_max_position (m). Defaults are for the Pro.
+    # onto the follower's gripper range 0..gripper_max_position (m).
     glide_trigger_max_position: float = 0.524
     gripper_max_position: float = 0.044
 
