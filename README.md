@@ -52,7 +52,6 @@ To use a different arm, swap the `--robot.type` and `--teleop.type` values for a
 | Arm | Single arm | Bimanual |
 | --- | ---------- | -------- |
 | Glide | `glideleft_leader_teleop` or `glideright_leader_teleop` | `bi_glide_leader_teleop` |
-| WidowX Core | `widowxcore_leader_teleop` | `bi_widowxcore_leader_teleop` |
 | WidowX AI | `widowxai_leader_teleop` | `bi_widowxai_leader_teleop` |
 | Mobile AI | — | `mobileai_leader_teleop` |
 

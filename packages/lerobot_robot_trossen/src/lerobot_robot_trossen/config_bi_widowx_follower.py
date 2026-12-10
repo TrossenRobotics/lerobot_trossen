@@ -1,8 +1,15 @@
 from dataclasses import dataclass, field
+from enum import Enum
 
 import numpy as np
 from lerobot.cameras import CameraConfig
 from lerobot.robots.config import RobotConfig
+
+from lerobot_robot_trossen.config_widowx_follower import (
+    WidowXCoreEndEffector,
+    WidowXHeavyEndEffector,
+    WidowXProEndEffector,
+)
 
 
 # Shared configuration for all bimanual WidowX followers.
@@ -16,6 +23,10 @@ class BiWidowXFollowerRobotConfig(RobotConfig):
     # safety purposes. Set this to a positive scalar to have the same value for all motors
     left_arm_max_relative_target: float | None = None
     right_arm_max_relative_target: float | None = None
+
+    # End effector type for each arm. Each subclass narrows the valid options.
+    left_arm_end_effector: Enum | None = None
+    right_arm_end_effector: Enum | None = None
 
     # Multiplier for computing minimum time (in seconds) for the arm to reach a target position.
     # The final goal time is computed as: min_time_to_move = multiplier / fps.
@@ -89,18 +100,29 @@ class BiWidowXFollowerRobotConfig(RobotConfig):
 @dataclass
 class BiWidowXCoreFollowerRobotConfig(BiWidowXFollowerRobotConfig):
     # All other configuration is in BiWidowXFollowerRobotConfig
-    pass
+    left_arm_end_effector: WidowXCoreEndEffector = (
+        WidowXCoreEndEffector.core_follower_delta_zed_x_nano
+    )
+    right_arm_end_effector: WidowXCoreEndEffector = (
+        WidowXCoreEndEffector.core_follower_delta_zed_x_nano
+    )
 
 
 @RobotConfig.register_subclass("bi_widowxpro_follower_robot")
 @dataclass
 class BiWidowXProFollowerRobotConfig(BiWidowXFollowerRobotConfig):
     # All other configuration is in BiWidowXFollowerRobotConfig
-    pass
+    left_arm_end_effector: WidowXProEndEffector = (
+        WidowXProEndEffector.pro_follower_delta_zed_x_nano
+    )
+    right_arm_end_effector: WidowXProEndEffector = (
+        WidowXProEndEffector.pro_follower_delta_zed_x_nano
+    )
 
 
 @RobotConfig.register_subclass("bi_widowxheavy_follower_robot")
 @dataclass
 class BiWidowXHeavyFollowerRobotConfig(BiWidowXFollowerRobotConfig):
     # All other configuration is in BiWidowXFollowerRobotConfig
-    pass
+    left_arm_end_effector: WidowXHeavyEndEffector = WidowXHeavyEndEffector.heavy_base
+    right_arm_end_effector: WidowXHeavyEndEffector = WidowXHeavyEndEffector.heavy_base

@@ -1,7 +1,24 @@
 from dataclasses import dataclass, field
+from enum import Enum
 
 from lerobot.cameras import CameraConfig
 from lerobot.robots.config import RobotConfig
+
+
+# Valid end effectors for each model. Values are `trossen_arm.StandardEndEffector` attribute
+# names. These are Enums rather than Literals because draccus cannot decode Literal types.
+class WidowXCoreEndEffector(str, Enum):
+    core_follower_delta_zed_x_nano = "core_follower_delta_zed_x_nano"
+    core_follower_compliant_zed_x_nano = "core_follower_compliant_zed_x_nano"
+
+
+class WidowXProEndEffector(str, Enum):
+    pro_follower_delta_zed_x_nano = "pro_follower_delta_zed_x_nano"
+    pro_follower_compliant_zed_x_nano = "pro_follower_compliant_zed_x_nano"
+
+
+class WidowXHeavyEndEffector(str, Enum):
+    heavy_base = "heavy_base"
 
 
 # Shared configuration for all WidowX followers.
@@ -14,6 +31,9 @@ class WidowXFollowerConfig(RobotConfig):
     # safety purposes. Set this to a positive scalar to have the same value for all motors or None
     # to have no limit.
     max_relative_target: float | None = None
+
+    # End effector type. Each subclass narrows the valid options.
+    end_effector: Enum | None = None
 
     # Multiplier for computing minimum time (in seconds) for the arm to reach a target position.
     # The final goal time is computed as: min_time_to_move = multiplier / fps.
@@ -68,16 +88,20 @@ class WidowXFollowerConfig(RobotConfig):
 @RobotConfig.register_subclass("widowxcore_follower_robot")
 @dataclass
 class WidowXCoreFollowerConfig(WidowXFollowerConfig):
-    pass
+    end_effector: WidowXCoreEndEffector = (
+        WidowXCoreEndEffector.core_follower_delta_zed_x_nano
+    )
 
 
 @RobotConfig.register_subclass("widowxpro_follower_robot")
 @dataclass
 class WidowXProFollowerConfig(WidowXFollowerConfig):
-    pass
+    end_effector: WidowXProEndEffector = (
+        WidowXProEndEffector.pro_follower_delta_zed_x_nano
+    )
 
 
 @RobotConfig.register_subclass("widowxheavy_follower_robot")
 @dataclass
 class WidowXHeavyFollowerConfig(WidowXFollowerConfig):
-    pass
+    end_effector: WidowXHeavyEndEffector = WidowXHeavyEndEffector.heavy_base

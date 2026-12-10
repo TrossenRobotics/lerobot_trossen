@@ -58,10 +58,16 @@ class WidowXCoreLeaderTeleop(WidowXLeaderTeleop):
     config_class = WidowXCoreLeaderTeleopConfig
     name = "widowxcore_leader_teleop"
 
+    def __init__(self, config: WidowXCoreLeaderTeleopConfig):
+        # TODO(@schromya): Remove once the Core leader end effector is released
+        raise NotImplementedError(
+            "Core Leader will be implemented when the end-effector is released."
+        )
+
     def _configure_driver(self) -> None:
         self.driver.configure(
             model=trossen_arm.Model.core,
-            end_effector=trossen_arm.StandardEndEffector.core_leader,
+            end_effector=trossen_arm.StandardEndEffector.core_follower_delta_zed_x_nano,
             serv_ip=self.config.ip_address,
             clear_error=True,
         )

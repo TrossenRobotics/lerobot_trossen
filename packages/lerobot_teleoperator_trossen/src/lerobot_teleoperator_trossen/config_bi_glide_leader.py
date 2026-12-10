@@ -13,5 +13,10 @@ class BiGlideLeaderRobotConfig(BiTrossenLeaderRobotConfig):
     # IP addresses and joint names are in BiTrossenLeaderRobotConfig
 
     # The effort (N) that each Glide trigger maintains against the finger.
-    left_arm_glide_trigger_effort: float = 6.5
-    right_arm_glide_trigger_effort: float = 6.5
+    left_arm_trigger_effort: float = 0.0
+    right_arm_trigger_effort: float = 0.0
+
+    # The trigger is remapped linearly from its physical position to the range within
+    # [trigger_remapping_min, trigger_remapping_max].
+    trigger_remapping_min: float = 0.0
+    trigger_remapping_max: float = 0.044  # Defaults to range of WidowX follower
