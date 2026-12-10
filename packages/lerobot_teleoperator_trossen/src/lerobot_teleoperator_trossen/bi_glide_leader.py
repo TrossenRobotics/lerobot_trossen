@@ -23,14 +23,18 @@ class BiGlideLeaderRobot(BiTrossenLeaderRobot):
             id=f"{config.id}_left" if config.id else None,
             ip_address=config.left_arm_ip_address,
             joint_names=config.left_arm_joint_names,
-            glide_trigger_effort=config.left_arm_glide_trigger_effort,
+            trigger_effort=config.left_arm_trigger_effort,
+            trigger_remapping_min=config.trigger_remapping_min,
+            trigger_remapping_max=config.trigger_remapping_max,
         )
 
         right_arm_config = self.right_arm_class.config_class(
             id=f"{config.id}_right" if config.id else None,
             ip_address=config.right_arm_ip_address,
             joint_names=config.right_arm_joint_names,
-            glide_trigger_effort=config.right_arm_glide_trigger_effort,
+            trigger_effort=config.right_arm_trigger_effort,
+            trigger_remapping_min=config.trigger_remapping_min,
+            trigger_remapping_max=config.trigger_remapping_max,
         )
 
         self.left_arm = self.left_arm_class(left_arm_config)

@@ -12,7 +12,6 @@ from lerobot_robot_trossen.config_bi_widowx_follower import (
     BiWidowXProFollowerRobotConfig,
 )
 from lerobot_robot_trossen.widowx_follower import (
-    WidowXFollower,
     WidowXCoreFollower,
     WidowXHeavyFollower,
     WidowXProFollower,
@@ -35,6 +34,7 @@ class BiWidowXFollowerRobot(Robot):
             id=f"{config.id}_left" if config.id else None,
             ip_address=config.left_arm_ip_address,
             max_relative_target=config.left_arm_max_relative_target,
+            end_effector=config.left_arm_end_effector,
             min_time_to_move_multiplier=config.min_time_to_move_multiplier,
             loop_rate=config.loop_rate,
             include_velocity=config.include_velocity,
@@ -49,6 +49,7 @@ class BiWidowXFollowerRobot(Robot):
             id=f"{config.id}_right" if config.id else None,
             ip_address=config.right_arm_ip_address,
             max_relative_target=config.right_arm_max_relative_target,
+            end_effector=config.right_arm_end_effector,
             min_time_to_move_multiplier=config.min_time_to_move_multiplier,
             loop_rate=config.loop_rate,
             include_velocity=config.include_velocity,
