@@ -4,7 +4,9 @@ from lerobot.cameras import CameraConfig
 from lerobot.robots.config import RobotConfig
 
 from lerobot_robot_trossen.config_bi_widowx_follower import (
+    BiWidowXCoreFollowerRobotConfig,
     BiWidowXFollowerRobotConfig,
+    BiWidowXProFollowerRobotConfig,
 )
 
 
@@ -29,15 +31,18 @@ class RivetWidowXRobotConfig(RivetRobotConfig, BiWidowXFollowerRobotConfig):
     pass
 
 
+# Bi*FollowerRobotConfig must be listed first to use its model-specific end effectors.
 @RobotConfig.register_subclass("rivet_widowxcore_robot")
 @dataclass
-class RivetWidowXCoreRobotConfig(RivetWidowXRobotConfig):
-    # All other configuration is in RivetWidowXRobotConfig
+class RivetWidowXCoreRobotConfig(
+    BiWidowXCoreFollowerRobotConfig, RivetWidowXRobotConfig
+):
+    # All other configuration is in BiWidowXCoreFollowerRobotConfig and RivetWidowXRobotConfig
     pass
 
 
 @RobotConfig.register_subclass("rivet_widowxpro_robot")
 @dataclass
-class RivetWidowXProRobotConfig(RivetWidowXRobotConfig):
-    # All other configuration is in RivetWidowXRobotConfig
+class RivetWidowXProRobotConfig(BiWidowXProFollowerRobotConfig, RivetWidowXRobotConfig):
+    # All other configuration is in BiWidowXProFollowerRobotConfig and RivetWidowXRobotConfig
     pass

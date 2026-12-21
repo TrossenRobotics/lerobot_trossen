@@ -236,6 +236,8 @@ class RivetWidowXRobot(RivetRobot):
             right_arm_ip_address=config.right_arm_ip_address,
             left_arm_max_relative_target=config.left_arm_max_relative_target,
             right_arm_max_relative_target=config.right_arm_max_relative_target,
+            left_arm_end_effector=config.left_arm_end_effector,
+            right_arm_end_effector=config.right_arm_end_effector,
             min_time_to_move_multiplier=config.min_time_to_move_multiplier,
             loop_rate=config.loop_rate,
             include_velocity=config.include_velocity,
