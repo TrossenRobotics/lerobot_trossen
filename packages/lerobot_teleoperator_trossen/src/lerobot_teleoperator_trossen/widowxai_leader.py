@@ -33,7 +33,8 @@ class WidowXAILeaderTeleop(Teleoperator):
     def feedback_features(self) -> dict[str, type]:
         # TODO(lukeschmitt-tr): Implement force feedback
         # Note that feedback is currently not implemented upstream huggingface/lerobot.
-        return {}
+        # Joint positions only: lets LeRobot move this arm to a pose (DAgger handover).
+        return self.action_features
 
     @property
     def is_connected(self) -> bool:
@@ -95,10 +96,30 @@ class WidowXAILeaderTeleop(Teleoperator):
         logger.debug(f"{self} read action: {dt_ms:.1f}ms")
         return action_dict
 
+    def enable_torque(self) -> None:
+        # Lock the arm where it is, so send_feedback() can move it
+        current = self.driver.get_all_positions()
+        self.driver.set_all_modes(trossen_arm.Mode.position)
+        self.driver.set_all_positions(current, goal_time=0.0, blocking=True)
+
+    def disable_torque(self) -> None:
+        # Gravity compensation only, so the operator can move the arm freely (as in configure())
+        self.driver.set_all_modes(trossen_arm.Mode.external_effort)
+        self.driver.set_all_external_efforts(
+            [0.0] * len(self.config.joint_names),
+            goal_time=0.0,
+            blocking=True,
+        )
+
     def send_feedback(self, feedback: dict[str, float]) -> None:
         # TODO(lukeschmitt-tr): Implement force feedback
         # Note that feedback is currently not implemented upstream huggingface/lerobot.
-        raise NotImplementedError
+        # Move to the given joint positions; the arm must be locked with enable_torque() first.
+        self.driver.set_all_positions(
+            [feedback[f"{joint_name}.pos"] for joint_name in self.config.joint_names],
+            goal_time=0.1,
+            blocking=False,
+        )
 
     def disconnect(self) -> None:
         if not self.is_connected:

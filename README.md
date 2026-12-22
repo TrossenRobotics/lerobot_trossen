@@ -212,6 +212,35 @@ Notes:
 - The client strictly only needs `lerobot[async]`; using `[async,pi]` on both is identical and simplest.
 - Stop the **client** first (`Ctrl-C`), then the server.
 
+### Human-in-the-Loop (DAgger) Data Collection
+
+Run a trained policy on the follower while you watch, and take over with the leader arm when it is about to fail.
+Your corrections are recorded, with an `intervention` column marking the frames you controlled, for fine-tuning the policy.
+See LeRobot's [Human-In-the-Loop Data Collection](https://huggingface.co/docs/lerobot/hil_data_collection) guide for the full workflow.
+
+```shell
+uv run lerobot-rollout \
+  --strategy.type=dagger \
+  --robot.type=widowxai_follower_robot \
+  --robot.ip_address=192.168.1.4 \
+  --robot.id=follower \
+  --robot.cameras="{cam_high: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30}}" \
+  --teleop.type=widowxai_leader_teleop \
+  --teleop.ip_address=192.168.1.2 \
+  --teleop.id=leader \
+  --policy.path=${HF_USER}/act-widowxai-cube-pickup \
+  --dataset.repo_id=${HF_USER}/widowxai-cube-pickup-hil \
+  --dataset.single_task="Grab the cube" \
+  --strategy.num_episodes=10
+```
+
+| Key | Action |
+|-----|--------|
+| `Space` | Pause the policy (the follower holds and the leader moves itself to the follower's pose); press again to resume it. |
+| `Tab` | While paused, take over (the leader is freed and the follower follows it); press again to stop and lock the leader. |
+| `Enter` | Push the dataset to the Hub (corrections-only mode, the default) |
+| `ESC` | Stop the session |
+
 ### Replay Script
 
 Replay episode 2 of a cube pickup task with a single WidowX AI robot.

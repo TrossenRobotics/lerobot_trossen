@@ -53,7 +53,19 @@ class BiWidowXAILeaderRobot(Teleoperator):
     def feedback_features(self) -> dict[str, type]:
         # TODO(lukeschmitt-tr): Implement force feedback
         # Note that feedback is currently not implemented upstream huggingface/lerobot.
-        return {}
+        return {
+            f"left_{key}": ft for key, ft in self.left_arm.feedback_features.items()
+        } | {
+            f"right_{key}": ft for key, ft in self.right_arm.feedback_features.items()
+        }
+
+    def enable_torque(self) -> None:
+        self.left_arm.enable_torque()
+        self.right_arm.enable_torque()
+
+    def disable_torque(self) -> None:
+        self.left_arm.disable_torque()
+        self.right_arm.disable_torque()
 
     @property
     def is_connected(self) -> bool:
