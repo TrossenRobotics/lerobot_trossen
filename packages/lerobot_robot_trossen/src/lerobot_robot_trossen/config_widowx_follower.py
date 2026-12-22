@@ -7,17 +7,17 @@ from lerobot.robots.config import RobotConfig
 
 # Valid end effectors for each model. Values are `trossen_arm.StandardEndEffector` attribute
 # names. These are Enums rather than Literals because draccus cannot decode Literal types.
-class WidowXCoreEndEffector(str, Enum):
+class WidowXCoreEndEffector(Enum):
     core_follower_delta_zed_x_nano = "core_follower_delta_zed_x_nano"
     core_follower_compliant_zed_x_nano = "core_follower_compliant_zed_x_nano"
 
 
-class WidowXProEndEffector(str, Enum):
+class WidowXProEndEffector(Enum):
     pro_follower_delta_zed_x_nano = "pro_follower_delta_zed_x_nano"
     pro_follower_compliant_zed_x_nano = "pro_follower_compliant_zed_x_nano"
 
 
-class WidowXHeavyEndEffector(str, Enum):
+class WidowXHeavyEndEffector(Enum):
     heavy_base = "heavy_base"
 
 
